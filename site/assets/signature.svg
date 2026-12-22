@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 774 114" fill="none" stroke="#f3f2ff" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+<title>Hồ Nam &amp; Ngọc Như</title>
+<defs>
+<path id="n" d="M0 78 Q18 107 52 49 T87 6 C80 36 31 112 73 70 L124 8 Q75 93 93 80 L115 60"/>
+<path id="o" d="M22 52 C8 42 -12 93 9 77 C28 61 25 42 17 56 Q10 69 34 56"/>
+</defs>
+<path d="M10 62 Q19 94 43 63 L90 3 M23 44 L109 40 M110 9 L56 87 M81 44 L90 34 L94 42 M83 25 L86 31"/>
+<use href="#o" x="73"/>
+<use href="#n" x="119"/>
+<use href="#o" x="220"/>
+<path d="M245 50 Q213 105 263 54 L249 80 Q290 29 266 70 L260 80 Q305 25 278 74 Q275 84 301 61"/>
+<path stroke-width="2.7" d="M339 61 C446 1 330 -1 330 43 Q336 75 384 80 M366 51 Q353 68 322 77 C289 85 320 52 349 42"/>
+<use href="#n" x="380"/>
+<use href="#o" x="480"/>
+<path d="M504 51 Q468 128 453 99 Q449 91 522 61"/>
+<use href="#o" x="510"/>
+<circle cx="515" cy="87" r="1.4" fill="white"/>
+<path d="M557 55 C560 30 511 99 552 74 L569 61"/>
+<use href="#n" x="575"/>
+<path d="M674 75 Q707 29 728 6 L672 80 Q724 30 702 64 Q679 104 742 51 Q693 108 756 51 Q716 108 768 58 M756 51 Q766 51 766 43"/>
+</svg>

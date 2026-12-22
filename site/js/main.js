@@ -10,7 +10,7 @@ let timer;
 function reveal(){
   document.body.classList.add('show');
   clearTimeout(timer);
-  timer=setTimeout(()=>document.body.classList.remove('show'),settings.hideAfter);
+  if(get('choices').hidden) timer=setTimeout(()=>document.body.classList.remove('show'),settings.hideAfter);
 }
 function toggle(){
   sky.paused=!sky.paused;
@@ -27,10 +27,12 @@ document.onfullscreenchange=()=>get('full').textContent=document.fullscreenEleme
 document.onpointermove=reveal;
 document.onpointerdown=reveal;
 document.onclick=e=>{
+  if(!get('choices').hidden && !e.target.closest('nav')){get('fonts').click();return}
   if(e.target===get('pause')) toggle();
   else if(e.target===get('full')||(!document.fullscreenElement&&!e.target.closest('nav'))) fullscreen();
 };
 document.onkeydown=e=>{
+  if(!get('choices').hidden || e.target.closest('button') && e.code==='Space')return;
   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
   if(e.code==='Space'){e.preventDefault();toggle()}
   if(e.code==='KeyF')fullscreen();
