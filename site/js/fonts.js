@@ -1,7 +1,10 @@
 (()=>{
   const trigger=get('fonts'), panel=get('choices'), title=document.querySelector('h1');
   const original=title.firstElementChild;
-  const families=['Pinyon Script','Great Vibes','Allura','Alex Brush','Italianno','Ballet'];
+  const scripts=['Pinyon Script','Great Vibes','Allura','Alex Brush','Italianno','Ballet',
+    'WindSong','Dancing Script'];
+  const italics=['Cormorant Garamond','Playfair Display','Libre Bodoni',
+    'EB Garamond','Lora','Spectral'];
   const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
   function save(k,v){try{localStorage.setItem(k,v)}catch{/* Session only */}}
   let selected=read('wedding.style')||'Mặc định';
@@ -9,7 +12,12 @@
     panel.hidden=!show;
     trigger.setAttribute('aria-expanded',show);
     reveal();
-    if(show) (panel.querySelector('[aria-pressed=true]')||panel.querySelector('button:enabled'))?.focus();
+    if(show){
+      const current=panel.querySelector('[aria-pressed=true]')||panel.querySelector('button:enabled');
+      current?.focus({preventScroll:true});
+      if(current)panel.scrollTop=Math.floor([...panel.children].indexOf(current)/8)*8*current.offsetHeight;
+      current?.scrollIntoView({block:'nearest'});
+    }
   }
   trigger.onclick=()=>open(panel.hidden);
   document.addEventListener('keydown',e=>{
@@ -31,6 +39,8 @@
   }
   addEventListener('resize',fit);
   function add(name,src){
+    const italic=italics.includes(name);
+    const styleName=italic?'italic':'normal';
     const b=document.createElement('button');
     panel.append(b);
     b.textContent=name;
@@ -46,6 +56,7 @@
         title.textContent=settings.names;
         title.className='script';
         title.style.fontFamily='"'+name+'"';
+        title.style.fontStyle=styleName;
         fit();
       }
     }
@@ -62,10 +73,11 @@
         b.textContent=name+' · Đang tải…';
         b.disabled=true;
         try{
-          const key='wedding.font.1.'+name;
+          const key='wedding.font.1.'+name+(italic?'.italic':'');
           let css=read(key);
           if(!css){
-            const res=await fetch('https://fonts.googleapis.com/css2?family='+encodeURIComponent(name)+'&display=swap',{signal:AbortSignal.timeout(15000)});
+            const family=encodeURIComponent(name)+(italic?':ital@1':'');
+            const res=await fetch('https://fonts.googleapis.com/css2?family='+family+'&display=swap',{signal:AbortSignal.timeout(15000)});
             if(!res.ok)throw Error();
             css=await res.text();
             // Only keep the Latin and Vietnamese subsets used on stage.
@@ -84,10 +96,12 @@
           }
           const style=document.createElement('style');
           style.textContent=css;document.head.append(style);
-          if(!(await document.fonts.load('32px "'+name+'"',settings.names+name)).length)throw Error();
+          if(!(await document.fonts.load(styleName+' 32px "'+name+'"',settings.names+name)).length)throw Error();
           save(key,css);
           const sample=document.createElement('span');
           sample.style.fontFamily='"'+name+'"';sample.textContent=name;
+          sample.style.fontStyle=styleName;
+          if(italic)sample.style.fontSize='21px';
           b.replaceChildren(sample);b.disabled=false;
           if(selected===name)apply();
         }catch{
@@ -103,6 +117,6 @@
     add('Mặc định',original.getAttribute('src'));
     add('Nét thiệp · phỏng dựng','assets/signature.svg');
   }
-  families.forEach(name=>add(name));
+  [...scripts,...italics].forEach(name=>add(name));
   reveal();
 })();
