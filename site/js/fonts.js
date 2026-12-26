@@ -9,7 +9,9 @@
     Waterfall:34,Qwigley:35,Whisper:32,Inspiration:31};
   const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
   function save(k,v){try{localStorage.setItem(k,v)}catch{/* Session only */}}
-  let selected=read('wedding.style')||'Mặc định';
+  const picker=settings.showFontPicker===true;
+  trigger.hidden=!picker;
+  let selected=(picker && read('wedding.style'))||settings.defaultFont||'Pinyon Script';
   function open(show){
     panel.hidden=!show;
     trigger.setAttribute('aria-expanded',show);
@@ -21,7 +23,7 @@
       current?.scrollIntoView({block:'nearest'});
     }
   }
-  trigger.onclick=()=>open(panel.hidden);
+  if(picker)trigger.onclick=()=>open(panel.hidden);
   document.addEventListener('keydown',e=>{
     if(panel.hidden)return;
     if(e.key==='Escape'){open(false);trigger.focus();return}
@@ -37,7 +39,10 @@
     if(!title.matches('.script'))return;
     const unit=parseFloat(getComputedStyle(title.parentElement).fontSize);
     title.style.fontSize=7*unit+'px';
-    title.style.fontSize=7*unit*Math.min(1,52*unit/title.getBoundingClientRect().width)+'px';
+    // Only the lettering and gaps scale with the font. Keep the rings at stage scale.
+    const fixed=title.querySelector('img')?.getBoundingClientRect().width||0;
+    const textWidth=title.getBoundingClientRect().width-fixed;
+    title.style.fontSize=7*unit*Math.min(1,(52*unit-fixed)/textWidth)+'px';
   }
   addEventListener('resize',fit);
   function add(name,src){
@@ -54,7 +59,13 @@
         image.src=src;image.alt=settings.names;
         title.replaceChildren(image);
       }else{
-        title.textContent=settings.names;
+        const pair=settings.names.split(/\s*&\s*/);
+        if(pair.length===2 && pair.every(Boolean)){
+          const rings=new Image();
+          rings.src='assets/rings.svg?v=2';
+          rings.alt='và';
+          title.replaceChildren(pair[0],rings,pair[1]);
+        }else title.textContent=settings.names;
         title.className='script';
         title.style.fontFamily='"'+name+'"';
         fit();
@@ -104,6 +115,11 @@
           b.replaceChildren(sample);b.disabled=false;
           if(selected===name)apply();
         }catch{
+          if(!picker){
+            // Keep the SVG visible if the projector starts offline.
+            window.addEventListener('online',load,{once:true});
+            return;
+          }
           b.textContent=name+' · Thử tải lại';b.disabled=false;
           b.onclick=()=>{b.onclick=choose;load()};
         }
@@ -112,9 +128,14 @@
       load();
     }
   }
+  if(!picker){
+    add(selected);
+    reveal();
+    return;
+  }
   if(original){
     add('Mặc định',original.getAttribute('src'));
-    add('Nét thiệp · phỏng dựng','assets/signature.svg');
+    add('Nét thiệp · phỏng dựng','assets/signature.svg?v=2');
   }
   scripts.forEach(name=>add(name));
   reveal();
