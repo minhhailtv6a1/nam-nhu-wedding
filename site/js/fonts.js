@@ -2,9 +2,11 @@
   const trigger=get('fonts'), panel=get('choices'), title=document.querySelector('h1');
   const original=title.firstElementChild;
   const scripts=['Pinyon Script','Great Vibes','Allura','Alex Brush','Italianno','Ballet',
-    'WindSong','Dancing Script'];
-  const italics=['Cormorant Garamond','Playfair Display','Libre Bodoni',
-    'EB Garamond','Lora','Spectral'];
+    'WindSong','Dancing Script','MonteCarlo','Ephesis','Passions Conflict',
+    'Imperial Script','Lavishly Yours','Bonheur Royale',
+    'Waterfall','Qwigley','Whisper','Inspiration'];
+  const previewSizes={'Passions Conflict':34,'Bonheur Royale':33,'Imperial Script':32,
+    Waterfall:34,Qwigley:35,Whisper:32,Inspiration:31};
   const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
   function save(k,v){try{localStorage.setItem(k,v)}catch{/* Session only */}}
   let selected=read('wedding.style')||'Mặc định';
@@ -39,9 +41,8 @@
   }
   addEventListener('resize',fit);
   function add(name,src){
-    const italic=italics.includes(name);
-    const styleName=italic?'italic':'normal';
     const b=document.createElement('button');
+    b.dataset.number=panel.childElementCount+1;
     panel.append(b);
     b.textContent=name;
     function apply(){
@@ -56,7 +57,6 @@
         title.textContent=settings.names;
         title.className='script';
         title.style.fontFamily='"'+name+'"';
-        title.style.fontStyle=styleName;
         fit();
       }
     }
@@ -73,10 +73,10 @@
         b.textContent=name+' · Đang tải…';
         b.disabled=true;
         try{
-          const key='wedding.font.1.'+name+(italic?'.italic':'');
+          const key='wedding.font.1.'+name;
           let css=read(key);
           if(!css){
-            const family=encodeURIComponent(name)+(italic?':ital@1':'');
+            const family=encodeURIComponent(name);
             const res=await fetch('https://fonts.googleapis.com/css2?family='+family+'&display=swap',{signal:AbortSignal.timeout(15000)});
             if(!res.ok)throw Error();
             css=await res.text();
@@ -96,12 +96,11 @@
           }
           const style=document.createElement('style');
           style.textContent=css;document.head.append(style);
-          if(!(await document.fonts.load(styleName+' 32px "'+name+'"',settings.names+name)).length)throw Error();
+          if(!(await document.fonts.load('32px "'+name+'"',settings.names+name)).length)throw Error();
           save(key,css);
           const sample=document.createElement('span');
           sample.style.fontFamily='"'+name+'"';sample.textContent=name;
-          sample.style.fontStyle=styleName;
-          if(italic)sample.style.fontSize='21px';
+          if(previewSizes[name])sample.style.fontSize=previewSizes[name]+'px';
           b.replaceChildren(sample);b.disabled=false;
           if(selected===name)apply();
         }catch{
@@ -117,6 +116,6 @@
     add('Mặc định',original.getAttribute('src'));
     add('Nét thiệp · phỏng dựng','assets/signature.svg');
   }
-  [...scripts,...italics].forEach(name=>add(name));
+  scripts.forEach(name=>add(name));
   reveal();
 })();
