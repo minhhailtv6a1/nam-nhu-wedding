@@ -3,6 +3,7 @@ const settings = {
   names: "Hồ Nam & Ngọc Như",
   defaultFont: "Pinyon Script",
   showFontPicker: false,
+  showHeartPicker: false,
   date: "03 . 01 . 2027",
   quote: "Từ khoảnh khắc này chúng mình có nhau.",
   bands: [0.213, 0.785],
